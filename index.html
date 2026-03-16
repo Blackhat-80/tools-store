@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminal Store | Ashiq Ali Bhat</title>
+    <style>
+        /* --- Base Setup --- */
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; padding: 0; background-color: #050505; color: #fff;
+            font-family: monospace; overflow-x: hidden;
+        }
+
+        /* --- Boot Screen --- */
+        #boot-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 9999; padding: 20px;
+            font-size: 1.2rem; color: #00ff00;
+        }
+
+        /* --- Pure CSS 3D Star Background --- */
+        #stars-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; perspective: 1000px;
+        }
+        .stars {
+            position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: transparent url('https://www.transparenttextures.com/patterns/stardust.png') repeat;
+            animation: rotateStars 100s linear infinite; opacity: 0.5;
+        }
+        .stars2 {
+            position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: transparent url('https://www.transparenttextures.com/patterns/stardust.png') repeat;
+            animation: rotateStars 50s linear infinite; transform: translateZ(200px); opacity: 0.8;
+        }
+        @keyframes rotateStars { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* --- Hacker Static Header --- */
+        header { text-align: center; margin-top: 40px; margin-bottom: 20px; padding: 0 15px; }
+        
+        .hacker-name {
+            font-size: 3.5rem; color: #00ff00;
+            text-shadow: 0 0 5px #00ff00, 0 0 15px #00ff00, 0 0 30px #004400;
+            font-family: monospace; font-weight: bold; text-transform: uppercase;
+            letter-spacing: 3px; margin: 0 auto; border-bottom: 2px solid #00ff00;
+            display: inline-block; padding-bottom: 10px;
+        }
+        .subtitle { color: #aaa; font-size: 1.2rem; margin-top: 15px; }
+
+        /* --- Live Search Bar --- */
+        .search-container { text-align: center; margin-bottom: 40px; padding: 0 15px; }
+        #search-bar {
+            width: 100%; max-width: 600px; padding: 15px;
+            background: #050505; border: 1px solid #00ff00; color: #00ff00;
+            border-radius: 5px; font-family: monospace; font-size: 1.1rem;
+            outline: none; box-shadow: 0 0 10px rgba(0,255,0,0.2); transition: 0.3s;
+        }
+        #search-bar:focus { box-shadow: 0 0 20px rgba(0,255,0,0.6); background: #000; }
+
+        /* --- Sections & Grid --- */
+        .section-title {
+            text-align: center; color: #ffcc00; font-size: 2rem;
+            margin-top: 20px; margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
+            border-bottom: 1px dashed #ffcc00; display: inline-block;
+            padding: 0 20px 10px 20px; left: 50%; position: relative; transform: translateX(-50%);
+        }
+
+        .grid {
+            display: flex; flex-wrap: wrap; gap: 20px; justify-content: center;
+            max-width: 1100px; margin: 0 auto; padding: 0 15px 50px 15px;
+        }
+
+        .card {
+            background-color: rgba(20, 20, 20, 0.85); border: 1px solid #333;
+            border-radius: 8px; padding: 20px; width: 300px; 
+            backdrop-filter: blur(5px); box-shadow: 0 4px 15px rgba(0,255,0,0.1);
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+        
+        .big-deal-card { border: 1px solid #ffcc00; box-shadow: 0 4px 15px rgba(255,204,0,0.2); }
+        .folder-card { border: 1px solid #00ffff; box-shadow: 0 4px 15px rgba(0,255,255,0.1); }
+
+        .card h2 { color: #00ff00; margin-top: 0; font-size: 1.3rem; }
+        .big-deal-card h2 { color: #ffcc00; }
+        .folder-card h2 { color: #00ffff; }
+        
+        .card p { color: #ccc; min-height: 40px; margin-bottom: 15px; }
+        
+        /* Neon Cycling Text */
+        .dynamic-text {
+            color: #00ff00; text-shadow: 0 0 5px #00ff00, 0 0 10px #00aa00;
+            min-height: 40px; font-size: 0.95rem; font-weight: bold;
+        }
+        
+        .card-bottom {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-top: auto; border-top: 1px dashed #333; padding-top: 15px;
+        }
+        .price { font-size: 1.3rem; font-weight: bold; }
+        
+        .buy-btn {
+            background: #00ff00; border: 1px solid #00ff00; color: #000;
+            padding: 10px 20px; cursor: pointer; border-radius: 4px; 
+            font-family: monospace; font-weight: bold; font-size: 1rem;
+            transition: 0.3s; text-transform: uppercase;
+        }
+        .buy-btn:hover { background: #fff; border-color: #fff; box-shadow: 0 0 10px #00ff00; }
+
+        .open-btn {
+            background: transparent; border: 1px solid #00ffff; color: #00ffff;
+            padding: 10px 20px; cursor: pointer; border-radius: 4px; 
+            font-family: monospace; font-weight: bold; font-size: 1rem;
+            transition: 0.3s; text-transform: uppercase; width: 100%;
+        }
+        .open-btn:hover { background: #00ffff; color: #000; box-shadow: 0 0 10px #00ffff; }
+
+        .back-btn {
+            background: #333; color: #fff; border: 1px solid #fff;
+            padding: 10px 20px; cursor: pointer; font-family: monospace; font-weight: bold;
+            margin: 20px auto; border-radius: 5px; transition: 0.3s; display: block; width: 200px; text-align: center;
+        }
+        .back-btn:hover { background: #fff; color: #000; }
+
+        /* --- Checkout Modal --- */
+        #modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); justify-content: center; align-items: center;
+            z-index: 10; padding: 15px;
+        }
+        .modal-box {
+            background: #111; border: 2px solid #00ff00; border-radius: 10px;
+            padding: 30px; width: 100%; max-width: 400px; text-align: center; position: relative;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+        }
+        .close-btn {
+            position: absolute; top: 10px; right: 15px; background: transparent;
+            color: #ff0000; border: none; font-size: 1.5rem; cursor: pointer;
+        }
+        .qr-code { width: 200px; height: 200px; border-radius: 10px; border: 2px solid #fff; max-width: 100%; }
+        .upi-id { background: #222; padding: 10px; border-radius: 5px; font-weight: bold; font-size: 1.2rem; word-break: break-all; }
+        
+        .telegram-box { margin-top: 20px; padding: 15px; border: 1px dashed #00ff00; background: rgba(0, 255, 0, 0.05); border-radius: 5px; }
+        .telegram-btn { display: block; background: #00ff00; color: #000; padding: 12px; text-decoration: none; font-weight: bold; font-size: 1.1rem; border-radius: 5px; transition: 0.3s; margin-top: 10px; }
+        .telegram-btn:hover { background: #fff; }
+
+        @media screen and (max-width: 768px) {
+            .hacker-name { font-size: 2.2rem; }
+            .card { width: 45%; }
+        }
+        @media screen and (max-width: 600px) {
+            .card { width: 100%; max-width: 350px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="boot-screen">
+        <div id="boot-text"></div>
+    </div>
+
+    <div id="stars-container"><div class="stars"></div><div class="stars2"></div></div>
+
+    <header>
+        <h1 class="hacker-name">Code By Ashiq Ali Bhat</h1>
+        <p class="subtitle">> Access Premium Tools_ & Scripts_</p>
+    </header>
+
+    <div class="search-container">
+        <input type="text" id="search-bar" placeholder="> Search payloads, tools, scripts..." onkeyup="searchTools()">
+    </div>
+
+    <div id="main-view">
+        <h2 class="section-title">🔥 BIG DEAL SALES 🔥</h2>
+        <div class="grid">
+            <div class="card big-deal-card">
+                <h2>HTTP CUSTOM JS ALL BYPASS</h2>
+                <p>Premium JavaScript bypass payload for HTTP Custom.</p>
+                <div class="card-bottom"><span class="price">$30</span><button class="buy-btn" onclick="buyNow('$30')">Buy Now</button></div>
+            </div>
+            <div class="card big-deal-card">
+                <h2>HTTP CUSTOM LUA SCRIPT</h2>
+                <p>Advanced Lua script execution for HTTP Custom environments.</p>
+                <div class="card-bottom"><span class="price">$30</span><button class="buy-btn" onclick="buyNow('$30')">Buy Now</button></div>
+            </div>
+            <div class="card big-deal-card">
+                <h2>DARK TUNNEL JS SCRIPT</h2>
+                <p>Optimized Javascript payload for Dark Tunnel.</p>
+                <div class="card-bottom"><span class="price">$30</span><button class="buy-btn" onclick="buyNow('$30')">Buy Now</button></div>
+            </div>
+        </div>
+
+        <h2 class="section-title">> Category Folders</h2>
+        <div class="grid">
+            <div class="card folder-card">
+                <h2>LUA Scripts</h2>
+                <div class="dynamic-text" id="preview-lua">> Loading scripts...</div>
+                <div class="card-bottom"><button class="open-btn" onclick="openCategory('LUA Scripts')">Open Folder</button></div>
+            </div>
+            <div class="card folder-card">
+                <h2>JS Scripts</h2>
+                <div class="dynamic-text" id="preview-js">> Loading scripts...</div>
+                <div class="card-bottom"><button class="open-btn" onclick="openCategory('JS Scripts')">Open Folder</button></div>
+            </div>
+            <div class="card folder-card">
+                <h2>Python Scripts</h2>
+                <div class="dynamic-text" id="preview-py">> Loading scripts...</div>
+                <div class="card-bottom"><button class="open-btn" onclick="openCategory('Python Scripts')">Open Folder</button></div>
+            </div>
+            <div class="card folder-card">
+                <h2>VPN Decrypt Tools</h2>
+                <div class="dynamic-text" id="preview-vpn">> Loading scripts...</div>
+                <div class="card-bottom"><button class="open-btn" onclick="openCategory('VPN Decrypt Tools')">Open Folder</button></div>
+            </div>
+            <div class="card folder-card">
+                <h2>Decrypt Softwares</h2>
+                <div class="dynamic-text" id="preview-dec">> Loading scripts...</div>
+                <div class="card-bottom"><button class="open-btn" onclick="openCategory('Decrypt Softwares')">Open Folder</button></div>
+            </div>
+            <div class="card folder-card">
+                <h2>Non-Root Tools</h2>
+                <div class="dynamic-text" id="preview-noroot">> Loading scripts...</div>
+                <div class="card-bottom"><button class="open-btn" onclick="openCategory('Non-Root Tools')">Open Folder</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="secondary-view" style="display: none;">
+        <button class="back-btn" onclick="closeSecondaryView()"><- Back to Menu</button>
+        <h2 class="section-title" id="secondary-title">> Results</h2>
+        <div class="grid" id="secondary-grid"></div>
+    </div>
+
+    <div id="modal-overlay">
+        <div class="modal-box">
+            <button class="close-btn" onclick="closeModal()">X</button>
+            <h2 style="color:#00ff00; border-bottom: 1px dashed #333; padding-bottom:10px; margin-top: 0;">Checkout</h2>
+            <p style="font-size: 1.2rem; margin:10px 0;">Total Amount Due:</p>
+            <h1 id="modal-total" style="color: #00ff00; margin-top: 0; font-size: 2.5rem;">$0</h1>
+            <img src="my-qrcode.jpg" alt="UPI QR Code" class="qr-code">
+            <p style="color: #aaa; margin-bottom: 5px; margin-top: 15px;">Or pay to UPI ID:</p>
+            <p class="upi-id">ashiqali101@fam</p>
+            <div class="telegram-box">
+                <p style="color: #ccc; font-size: 0.95rem; margin: 0;">> After completing your payment, send a screenshot here to receive your scripts:</p>
+                <a href="https://t.me/blackhat80" target="_blank" class="telegram-btn">Contact on Telegram</a>
+                <p style="margin-top: 10px; margin-bottom: 0; color: #00ff00; font-size: 0.9rem;">t.me/blackhat80</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. Boot Screen Logic ---
+        window.onload = function() {
+            const lines = [
+                "Initializing secure terminal connection...",
+                "Bypassing mainframe security protocols...",
+                "Loading encrypted tool databases...",
+                "Injecting UI payloads...",
+                "[OK] Access Granted. Welcome, Admin."
+            ];
+            let bootHtml = "";
+            let i = 0;
+            const bootText = document.getElementById('boot-text');
+            const interval = setInterval(() => {
+                if (i < lines.length) {
+                    bootHtml += "> " + lines[i] + "<br><br>";
+                    bootText.innerHTML = bootHtml;
+                    i++;
+                } else {
+                    clearInterval(interval);
+                    setTimeout(() => { document.getElementById('boot-screen').style.display = 'none'; }, 800);
+                }
+            }, 400);
+        };
+
+        // --- 2. Database Generation (Including Non-Root Tools) ---
+        const database = {
+            "LUA Scripts": Array.from({length: 20}, (_, i) => ({ title: `Premium LUA Payload v${i+1}`, desc: "Advanced environment injection LUA script.", price: "$10" })),
+            "JS Scripts": Array.from({length: 20}, (_, i) => ({ title: `Obfuscated JS Exploit v${i+1}`, desc: "Client-side execution javascript payload.", price: "$15" })),
+            "Python Scripts": Array.from({length: 20}, (_, i) => ({ title: `Python Automation Bot v${i+1}`, desc: "Backend processing and scraper script.", price: "$20" })),
+            "VPN Decrypt Tools": Array.from({length: 20}, (_, i) => ({ title: `Traffic Decryptor Tool v${i+1}`, desc: "Packet analysis and VPN tunneling utility.", price: "$25" })),
+            "Decrypt Softwares": Array.from({length: 20}, (_, i) => ({ title: `Offline Hash Cracker v${i+1}`, desc: "Standalone offline decryption software.", price: "$50" })),
+            
+            // New Dedicated Non-Root Folder
+            "Non-Root Tools": [
+                { title: "LSPatch Environment Builder", desc: "Inject modules into APKs without root access.", price: "$20" },
+                { title: "Frida Loader Script", desc: "Dynamic instrumentation for non-rooted environments.", price: "$30" },
+                { title: "EMI Bypass Toolkit (No-Root)", desc: "Clear restrictions using bash automation.", price: "$40" },
+                { title: "Non-Root Bash Executer", desc: "Automate terminal commands without su privileges.", price: "$15" }
+            ].concat(Array.from({length: 16}, (_, i) => ({ title: `Virtual Sandbox Payload v${i+1}`, desc: "Execute payloads in isolated non-root containers.", price: "$25" })))
+        };
+
+        // --- 3. Cycling Neon Text Logic ---
+        const categories = ["LUA Scripts", "JS Scripts", "Python Scripts", "VPN Decrypt Tools", "Decrypt Softwares", "Non-Root Tools"];
+        const previewIds = ["preview-lua", "preview-js", "preview-py", "preview-vpn", "preview-dec", "preview-noroot"];
+        let cycleIndexes = [0, 0, 0, 0, 0, 0];
+        
+        setInterval(() => {
+            categories.forEach((cat, index) => {
+                let element = document.getElementById(previewIds[index]);
+                if(element) {
+                    let item = database[cat][cycleIndexes[index]];
+                    element.innerText = "> " + item.title;
+                    cycleIndexes[index] = (cycleIndexes[index] + 1) % database[cat].length;
+                }
+            });
+        }, 1200); // Changes text every 1.2 seconds
+
+        // --- 4. Navigation & Search Logic ---
+        function openCategory(catName) {
+            document.getElementById('main-view').style.display = 'none';
+            document.getElementById('secondary-view').style.display = 'block';
+            document.getElementById('secondary-title').innerText = "> " + catName + " _";
+            
+            const grid = document.getElementById('secondary-grid');
+            grid.innerHTML = ''; 
+            database[catName].forEach(item => {
+                grid.innerHTML += `<div class="card"><h2>${item.title}</h2><p>${item.desc}</p><div class="card-bottom"><span class="price">${item.price}</span><button class="buy-btn" onclick="buyNow('${item.price}')">Buy Now</button></div></div>`;
+            });
+            window.scrollTo(0, 0);
+        }
+
+        function searchTools() {
+            const query = document.getElementById('search-bar').value.toLowerCase();
+            if (query.length === 0) { closeSecondaryView(); return; }
+            
+            document.getElementById('main-view').style.display = 'none';
+            document.getElementById('secondary-view').style.display = 'block';
+            document.getElementById('secondary-title').innerText = "> Search Results _";
+            
+            const grid = document.getElementById('secondary-grid');
+            grid.innerHTML = '';
+            let found = false;
+
+            Object.keys(database).forEach(cat => {
+                database[cat].forEach(item => {
+                    if (item.title.toLowerCase().includes(query) || item.desc.toLowerCase().includes(query)) {
+                        grid.innerHTML += `<div class="card"><h2>${item.title}</h2><p>${item.desc}</p><div class="card-bottom"><span class="price">${item.price}</span><button class="buy-btn" onclick="buyNow('${item.price}')">Buy Now</button></div></div>`;
+                        found = true;
+                    }
+                });
+            });
+
+            if(!found) { grid.innerHTML = `<p style="color:#ff0000; font-size:1.2rem;">> Error: No tools found matching "${query}".</p>`; }
+        }
+
+        function closeSecondaryView() {
+            document.getElementById('search-bar').value = '';
+            document.getElementById('secondary-view').style.display = 'none';
+            document.getElementById('main-view').style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+
+        // --- 5. Checkout Logic ---
+        function buyNow(price) {
+            document.getElementById('modal-total').innerText = price;
+            document.getElementById('modal-overlay').style.display = 'flex';
+        }
+
+        function closeModal() { document.getElementById('modal-overlay').style.display = 'none'; }
+        
+        window.onclick = function(event) {
+            let overlay = document.getElementById('modal-overlay');
+            if (event.target == overlay) { overlay.style.display = "none"; }
+        }
+    </script>
+</body>
+</html>
